@@ -100,11 +100,17 @@ class _InicioPageState extends State<InicioPage> {
                 padding: const EdgeInsets.symmetric(horizontal: 20.0),
                 child: Column(
                   children: [
-                    _buildDestinationCard('Bahía de Caráquez', 'assets/images/bahia.jpg'),
+                    _buildDestinationCard(
+                      'Bahía de Caráquez',
+                      'assets/images/bahia.jpg',
+                    ),
                     const SizedBox(height: 12),
                     _buildDestinationCard('Quito', 'assets/images/quito.jpg'),
                     const SizedBox(height: 12),
-                    _buildDestinationCard('Portoviejo', 'assets/images/portoviejo.jpg'),
+                    _buildDestinationCard(
+                      'Portoviejo',
+                      'assets/images/portoviejo.jpg',
+                    ),
                   ],
                 ),
               ),
@@ -221,7 +227,9 @@ class _InicioPageState extends State<InicioPage> {
                                   context: context,
                                   initialDate: _fechaViaje,
                                   firstDate: DateTime.now(),
-                                  lastDate: DateTime.now().add(const Duration(days: 365)),
+                                  lastDate: DateTime.now().add(
+                                    const Duration(days: 365),
+                                  ),
                                 );
                                 if (selectedDate != null) {
                                   setState(() {
@@ -236,10 +244,13 @@ class _InicioPageState extends State<InicioPage> {
                                 ),
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(color: Colors.grey.shade300),
+                                  border: Border.all(
+                                    color: Colors.grey.shade300,
+                                  ),
                                 ),
                                 child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
                                       '${_fechaViaje.day}/${_fechaViaje.month}/${_fechaViaje.year}',
@@ -293,10 +304,15 @@ class _InicioPageState extends State<InicioPage> {
                           onPressed: () {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text('Buscando viajes desde $_origen a $_destino...'),
+                                content: Text(
+                                  'Buscando viajes desde $_origen a $_destino...',
+                                ),
                                 backgroundColor: Colors.orange,
+                                duration: const Duration(seconds: 1),
                               ),
                             );
+
+                            Navigator.pushNamed(context, '/resultados');
                           },
                           icon: const Icon(Icons.search, color: Colors.white),
                           label: const Text(

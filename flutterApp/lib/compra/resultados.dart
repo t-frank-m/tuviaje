@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../compra/itinerario.dart';
-import '../compra/pasajeros.dart';
+
+
 class BusquedaViajesScreen extends StatelessWidget {
   const BusquedaViajesScreen({super.key});
 
@@ -37,25 +38,25 @@ class BusquedaViajesScreen extends StatelessWidget {
 
                       // Tarjetas de itinerarios
                       _buildTripCard(
-  context, // <-- Añadir aquí
-  logoPath: 'assets/images/trans.png',
-  departureTime: '9:45 PM',
-  arrivalTime: '7:00 AM',
-  price: '\$14.00 Incluye IVA',
-),
-                      _buildTripCard(
-  context, // <-- Añadir aquí
-  logoPath: 'assets/images/coact.png', //
-  departureTime: '9:45 AM',
-  arrivalTime: '7:00 PM',
-  price: '\$12.00 Incluye IVA',
+                        context, // <-- Añadir aquí
+                        logoPath: 'assets/images/trans.png',
+                        departureTime: '9:45 PM',
+                        arrivalTime: '7:00 AM',
+                        price: '\$14.00 Incluye IVA',
                       ),
                       _buildTripCard(
-  context, // <-- Añadir aquí
-  logoPath: 'assets/images/reina.png', //
-  departureTime: '9:45 PM',
-  arrivalTime: '7:00 AM',
-  price: '\$14.00 Incluye IVA',
+                        context, // <-- Añadir aquí
+                        logoPath: 'assets/images/coact.png', //
+                        departureTime: '9:45 AM',
+                        arrivalTime: '7:00 PM',
+                        price: '\$12.00 Incluye IVA',
+                      ),
+                      _buildTripCard(
+                        context, // <-- Añadir aquí
+                        logoPath: 'assets/images/reina.png', //
+                        departureTime: '9:45 PM',
+                        arrivalTime: '7:00 AM',
+                        price: '\$14.00 Incluye IVA',
                       ),
                       const SizedBox(height: 110), // Espacio para el BottomBar
                     ],
@@ -313,12 +314,12 @@ class BusquedaViajesScreen extends StatelessWidget {
 
   // --- TARJETA DE CADA PASAJE ---
   Widget _buildTripCard(
-  BuildContext context, {
-  required String logoPath,
-  required String departureTime,
-  required String arrivalTime,
-  required String price,
-}) {
+    BuildContext context, {
+    required String logoPath,
+    required String departureTime,
+    required String arrivalTime,
+    required String price,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16.0),
       child: Row(
@@ -329,12 +330,11 @@ class BusquedaViajesScreen extends StatelessWidget {
             width: 75,
             height: 50,
             child: Image.asset(
-              
               'assets/images/logo.svg',
               width: 239.64,
               height: 12.0,
               fit: BoxFit.contain,
-          
+
               errorBuilder: (context, error, stackTrace) => const Image(
                 image: AssetImage('assets/images/trans.png'),
                 width: 36,
@@ -398,16 +398,16 @@ class BusquedaViajesScreen extends StatelessWidget {
                           ),
                         ),
                       ),
-                     
 
                       ElevatedButton(
                         onPressed: () {
                           Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const ItinerarioPage(), // <-- Tu pantalla de itinerario
-      ),
-    );
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  const ItinerarioPage(), // <-- Tu pantalla de itinerario
+                            ),
+                          );
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.orange,

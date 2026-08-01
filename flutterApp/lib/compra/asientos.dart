@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import '../pago/pago.dart'; // Ajusta según la pantalla de destino para "Continuar"
 import '../compra/pasajeros.dart'; // Ajusta según la pantalla de destino para "Continuar"
 
 enum EstadoAsiento { disponible, seleccionado, reservado }
@@ -33,7 +32,8 @@ class _AsientosPageState extends State<AsientosPage> {
   }
 
   void _toggleAsiento(int fila, int columna) {
-    if (_mapaAsientos[fila][columna] == 2) return; // Si está reservado no hace nada
+    if (_mapaAsientos[fila][columna] == 2)
+      return; // Si está reservado no hace nada
 
     setState(() {
       if (_mapaAsientos[fila][columna] == 1) {
@@ -183,7 +183,8 @@ class _AsientosPageState extends State<AsientosPage> {
                           final boxWidth = constraints.constrainWidth();
                           const dashWidth = 4.0;
                           const dashHeight = 1.0;
-                          final dashCount = (boxWidth / (2 * dashWidth)).floor();
+                          final dashCount = (boxWidth / (2 * dashWidth))
+                              .floor();
                           return Flex(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             direction: Axis.horizontal,
@@ -230,7 +231,8 @@ class _AsientosPageState extends State<AsientosPage> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
                                       'Origen',
@@ -251,7 +253,8 @@ class _AsientosPageState extends State<AsientosPage> {
                                 ),
                                 SizedBox(height: 16),
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
                                       'Destino',
@@ -336,12 +339,14 @@ class _AsientosPageState extends State<AsientosPage> {
                                             children: List.generate(
                                               _mapaAsientos[i].length,
                                               (col) => GestureDetector(
-                                                onTap: () => _toggleAsiento(i, col),
+                                                onTap: () =>
+                                                    _toggleAsiento(i, col),
                                                 child: Container(
-                                                  margin: const EdgeInsets.symmetric(
-                                                    horizontal: 2,
-                                                    vertical: 3,
-                                                  ),
+                                                  margin:
+                                                      const EdgeInsets.symmetric(
+                                                        horizontal: 2,
+                                                        vertical: 3,
+                                                      ),
                                                   width: 14,
                                                   height: 14,
                                                   decoration: BoxDecoration(
@@ -349,7 +354,9 @@ class _AsientosPageState extends State<AsientosPage> {
                                                       _mapaAsientos[i][col],
                                                     ),
                                                     borderRadius:
-                                                        BorderRadius.circular(4),
+                                                        BorderRadius.circular(
+                                                          4,
+                                                        ),
                                                   ),
                                                 ),
                                               ),
@@ -417,7 +424,9 @@ class _AsientosPageState extends State<AsientosPage> {
                                 decoration: BoxDecoration(
                                   color: Colors.grey.shade100,
                                   borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(color: Colors.grey.shade300),
+                                  border: Border.all(
+                                    color: Colors.grey.shade300,
+                                  ),
                                 ),
                                 child: Row(
                                   children: [
@@ -523,10 +532,7 @@ class _AsientosPageState extends State<AsientosPage> {
         const SizedBox(width: 8),
         Text(
           etiqueta,
-          style: const TextStyle(
-            fontSize: 10,
-            color: Colors.black87,
-          ),
+          style: const TextStyle(fontSize: 10, color: Colors.black87),
         ),
       ],
     );
