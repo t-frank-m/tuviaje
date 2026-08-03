@@ -1,9 +1,36 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../compra/itinerario.dart';
+import '../inicio/ayuda.dart';
+import '../inicio/cuenta.dart';
 
-
-class BusquedaViajesScreen extends StatelessWidget {
+class BusquedaViajesScreen extends StatefulWidget {
   const BusquedaViajesScreen({super.key});
+
+  @override
+  State<BusquedaViajesScreen> createState() => _BusquedaViajesScreenState();
+}
+
+class _BusquedaViajesScreenState extends State<BusquedaViajesScreen> {
+  final int _currentIndex = 1;
+  bool mostrarMejoresPrecios = false;
+  void _onTabTapped(int index) {
+    if (index == _currentIndex) return;
+
+    if (index == 2) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => const AyudaPage()),
+      );
+    } else if (index == 3) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => const CuentaPage()),
+      );
+    } else if (index == 0) {
+      Navigator.popUntil(context, (route) => route.isFirst);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -36,82 +63,79 @@ class BusquedaViajesScreen extends StatelessWidget {
                       _buildFilterButtons(),
                       const SizedBox(height: 20),
 
-                      // Tarjetas de itinerarios
-                      _buildTripCard(
-                        context, // <-- Añadir aquí
-                        logoPath: 'assets/images/trans.png',
-                        departureTime: '9:45 PM',
-                        arrivalTime: '7:00 AM',
-                        price: '\$14.00 Incluye IVA',
-                      ),
-                      _buildTripCard(
-                        context, // <-- Añadir aquí
-                        logoPath: 'assets/images/coact.png', //
-                        departureTime: '9:45 AM',
-                        arrivalTime: '7:00 PM',
-                        price: '\$12.00 Incluye IVA',
-                      ),
-                      _buildTripCard(
-                        context, // <-- Añadir aquí
-                        logoPath: 'assets/images/reina.png', //
-                        departureTime: '9:45 PM',
-                        arrivalTime: '7:00 AM',
-                        price: '\$14.00 Incluye IVA',
-                      ),
-                      const SizedBox(height: 110), // Espacio para el BottomBar
+                      if (!mostrarMejoresPrecios) ...[
+                        _buildTripCard(
+                          context,
+                          logoPath: 'assets/images/trans.png',
+                          departureTime: '9:45 PM',
+                          arrivalTime: '7:00 AM',
+                          price: '\$14.00 Incluye IVA',
+                        ),
+                        _buildTripCard(
+                          context,
+                          logoPath: 'assets/images/coact.png',
+                          departureTime: '9:45 AM',
+                          arrivalTime: '7:00 PM',
+                          price: '\$12.00 Incluye IVA',
+                        ),
+                        _buildTripCard(
+                          context,
+                          logoPath: 'assets/images/reina.png',
+                          departureTime: '9:45 PM',
+                          arrivalTime: '7:00 AM',
+                          price: '\$14.00 Incluye IVA',
+                        ),
+                      ] else ...[
+                        _buildTripCard(
+                          context,
+                          logoPath: 'assets/images/coact.png',
+                          departureTime: '9:45 AM',
+                          arrivalTime: '7:00 PM',
+                          price: '\$12.00 Incluye IVA',
+                        ),
+                        _buildTripCard(
+                          context,
+                          logoPath: 'assets/images/trans.png',
+                          departureTime: '9:45 PM',
+                          arrivalTime: '7:00 AM',
+                          price: '\$14.00 Incluye IVA',
+                        ),
+                      ],
+
+                      const SizedBox(height: 110),
                     ],
                   ),
                 ),
               ],
             ),
           ),
-
-          // 2. Navegación Inferior Flotante (Bottom Navigation Bar)
-          Positioned(
-            bottom: 20,
-            left: 20,
-            right: 20,
-            child: _buildFloatingBottomBar(),
-          ),
         ],
       ),
+      bottomNavigationBar: _buildBottomNavigationBar(),
     );
   }
 
   // --- HEADER / BANNER CON TU IMAGEN DE ASSET ---
   Widget _buildHeaderBanner() {
     return SizedBox(
-      height: 160,
+      height: 140,
       width: double.infinity,
       child: Stack(
-        fit: StackFit.expand,
+        alignment: Alignment.center,
         children: [
-          Image.asset('assets/images/header.png', fit: BoxFit.cover),
-          Container(
-            color: Colors.black.withOpacity(
-              0.25,
-            ), // Capa oscura ligera para contraste
+          Image.asset(
+            'assets/images/header.png',
+            height: 140,
+            width: double.infinity,
+            fit: BoxFit.cover,
           ),
-          Center(
-            child: Image.asset(
-              'assets/images/logo.svg',
-              width: 239.64,
-              height: 12.0,
-              fit: BoxFit.contain,
-
-              errorBuilder: (context, error, stackTrace) {
-                // Fallback de texto si aún no pones el logo.png
-                return const Text(
-                  'TU VIAJE!',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 2.0,
-                  ),
-                );
-              },
-            ),
+          Container(height: 140, color: Colors.black.withValues(alpha: 0.3)),
+          SvgPicture.asset(
+            'assets/images/logo.svg',
+            width: 240,
+            height: 14,
+            colorFilter: const ColorFilter.mode(Colors.white, BlendMode.srcIn),
+            fit: BoxFit.contain,
           ),
         ],
       ),
@@ -293,7 +317,12 @@ class BusquedaViajesScreen extends StatelessWidget {
         const SizedBox(width: 8),
         Expanded(
           child: ElevatedButton(
-            onPressed: () {},
+            onPressed: () {
+              setState(() {
+                mostrarMejoresPrecios = !mostrarMejoresPrecios;
+              });
+            },
+
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.grey.shade300,
               elevation: 0,
@@ -353,7 +382,7 @@ class BusquedaViajesScreen extends StatelessWidget {
                 borderRadius: BorderRadius.circular(16),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.04),
+                    color: Colors.black.withValues(alpha: 0.04),
                     blurRadius: 8,
                     offset: const Offset(0, 3),
                   ),
@@ -457,45 +486,51 @@ class BusquedaViajesScreen extends StatelessWidget {
   }
 
   // --- BOTTOM BAR FLOTANTE ---
-  Widget _buildFloatingBottomBar() {
+  Widget _buildBottomNavigationBar() {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+      margin: const EdgeInsets.all(12),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFFECECEC).withOpacity(0.95),
+        color: Colors.grey.shade200,
         borderRadius: BorderRadius.circular(30),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          _buildNavItem(Icons.home_outlined, 'Home', false),
-          _buildNavItem(
-            Icons.confirmation_number_outlined,
-            'Reservas',
-            true,
-          ), // Activo
-          _buildNavItem(Icons.help_outline, 'Ayuda', false),
-          _buildNavItem(Icons.person_outline, 'Cuenta', false),
+          _buildNavItem('assets/images/home-icon.svg', 'Home', 0),
+          _buildNavItem('assets/images/reservas-icon.svg', 'Reservas', 1),
+          _buildNavItem('assets/images/ayuda.svg', 'Ayuda', 2),
+          _buildNavItem('assets/images/cuenta-icon.svg', 'Cuenta', 3),
         ],
       ),
     );
   }
 
-  Widget _buildNavItem(IconData icon, String label, bool isActive) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      decoration: isActive
-          ? BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
-            )
-          : null,
+  Widget _buildNavItem(String svgPath, String label, int index) {
+    final isSelected = _currentIndex == index;
+    return GestureDetector(
+      onTap: () => _onTabTapped(index),
+      behavior: HitTestBehavior.opaque,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 20, color: Colors.black87),
+          SvgPicture.asset(
+            svgPath,
+            width: 22,
+            height: 22,
+            colorFilter: ColorFilter.mode(
+              isSelected ? Colors.orange : Colors.black87,
+              BlendMode.srcIn,
+            ),
+          ),
+          const SizedBox(height: 4),
           Text(
             label,
-            style: const TextStyle(fontSize: 10, color: Colors.black87),
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+              color: isSelected ? Colors.orange : Colors.black87,
+            ),
           ),
         ],
       ),

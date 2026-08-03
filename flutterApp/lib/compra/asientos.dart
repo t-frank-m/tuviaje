@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../compra/pasajeros.dart'; // Ajusta según la pantalla de destino para "Continuar"
+import '../inicio/ayuda.dart';
+import '../inicio/cuenta.dart';
 
 enum EstadoAsiento { disponible, seleccionado, reservado }
 
@@ -12,8 +14,8 @@ class AsientosPage extends StatefulWidget {
 }
 
 class _AsientosPageState extends State<AsientosPage> {
-  // Matriz interactiva para simular el mapa de asientos (Filas A, B, C, D)
-  // 0: Disponible, 1: Seleccionado (tu asiento), 2: Reservado/Ocupado
+  final int _currentIndex = 1;
+
   final List<List<int>> _mapaAsientos = [
     [0, 1, 0, 0, 2, 0, 0], // Fila D
     [0, 0, 0, 1, 0, 0, 0], // Fila C
@@ -32,8 +34,9 @@ class _AsientosPageState extends State<AsientosPage> {
   }
 
   void _toggleAsiento(int fila, int columna) {
-    if (_mapaAsientos[fila][columna] == 2)
+    if (_mapaAsientos[fila][columna] == 2) {
       return; // Si está reservado no hace nada
+    }
 
     setState(() {
       if (_mapaAsientos[fila][columna] == 1) {
@@ -53,6 +56,24 @@ class _AsientosPageState extends State<AsientosPage> {
       case 0:
       default:
         return Colors.grey.shade300; // Disponible
+    }
+  }
+
+  void _onTabTapped(int index) {
+    if (index == _currentIndex) return;
+
+    if (index == 2) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => const AyudaPage()),
+      );
+    } else if (index == 3) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => const CuentaPage()),
+      );
+    } else if (index == 0) {
+      Navigator.popUntil(context, (route) => route.isFirst);
     }
   }
 
@@ -120,7 +141,7 @@ class _AsientosPageState extends State<AsientosPage> {
                     borderRadius: BorderRadius.circular(16),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.08),
+                        color: Colors.black.withValues(alpha: 0.08),
                         blurRadius: 12,
                         offset: const Offset(0, 4),
                       ),
@@ -546,39 +567,43 @@ class _AsientosPageState extends State<AsientosPage> {
         color: Colors.grey.shade200,
         borderRadius: BorderRadius.circular(30),
       ),
-      child: const Row(
+      child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.home),
-              Text('Home', style: TextStyle(fontSize: 10)),
-            ],
+          _buildNavItem('assets/images/home-icon.svg', 'Home', 0),
+          _buildNavItem('assets/images/reservas-icon.svg', 'Reservas', 1),
+          _buildNavItem('assets/images/ayuda.svg', 'Ayuda', 2),
+          _buildNavItem('assets/images/cuenta-icon.svg', 'Cuenta', 3),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildNavItem(String svgPath, String label, int index) {
+    final isSelected = _currentIndex == index;
+    return GestureDetector(
+      onTap: () => _onTabTapped(index),
+      behavior: HitTestBehavior.opaque,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SvgPicture.asset(
+            svgPath,
+            width: 22,
+            height: 22,
+            colorFilter: ColorFilter.mode(
+              isSelected ? Colors.orange : Colors.black87,
+              BlendMode.srcIn,
+            ),
           ),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.assignment),
-              Text(
-                'Reservas',
-                style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
-              ),
-            ],
-          ),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.help_outline),
-              Text('Ayuda', style: TextStyle(fontSize: 10)),
-            ],
-          ),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.person_outline),
-              Text('Cuenta', style: TextStyle(fontSize: 10)),
-            ],
+          const SizedBox(height: 4),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+              color: isSelected ? Colors.orange : Colors.black87,
+            ),
           ),
         ],
       ),

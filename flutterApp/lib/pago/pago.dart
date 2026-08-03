@@ -2,6 +2,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'confirmacionPago.dart';
+import '../inicio/ayuda.dart';
+import '../inicio/cuenta.dart';
 
 class PagoPage extends StatefulWidget {
   const PagoPage({super.key});
@@ -11,11 +13,32 @@ class PagoPage extends StatefulWidget {
 }
 
 class _PagoPageState extends State<PagoPage> {
+  final int _currentIndex = 1;
   int _selectedMethod = 0;
 
   final TextEditingController _cardNumberController = TextEditingController();
   final TextEditingController _expiryDateController = TextEditingController();
   final TextEditingController _cvvController = TextEditingController();
+
+  void _onTabTapped(int index) {
+    if (index == _currentIndex) return;
+
+    if (index == 2) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => const AyudaPage()),
+      );
+    } else if (index == 3) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => const CuentaPage()),
+      );
+    } else if (index == 1) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Sección Reservas próximamente')),
+      );
+    }
+  }
 
   @override
   void dispose() {
@@ -481,7 +504,7 @@ class _PagoPageState extends State<PagoPage> {
 
   Widget _buildAgencyPaymentForm() {
     return const Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 32.0, vertical: 8.0),
+      padding: EdgeInsets.symmetric(horizontal: 32.0, vertical: 8.0),
       child: Card(
         color: Color(0xFFFDF2E9),
         elevation: 0,
@@ -518,39 +541,43 @@ class _PagoPageState extends State<PagoPage> {
         color: Colors.grey.shade200,
         borderRadius: BorderRadius.circular(30),
       ),
-      child: const Row(
+      child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.home),
-              Text('Home', style: TextStyle(fontSize: 10)),
-            ],
+          _buildNavItem('assets/images/home-icon.svg', 'Home', 0),
+          _buildNavItem('assets/images/reservas-icon.svg', 'Reservas', 1),
+          _buildNavItem('assets/images/ayuda.svg', 'Ayuda', 2),
+          _buildNavItem('assets/images/cuenta-icon.svg', 'Cuenta', 3),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildNavItem(String svgPath, String label, int index) {
+    final isSelected = _currentIndex == index;
+    return GestureDetector(
+      onTap: () => _onTabTapped(index),
+      behavior: HitTestBehavior.opaque,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SvgPicture.asset(
+            svgPath,
+            width: 22,
+            height: 22,
+            colorFilter: ColorFilter.mode(
+              isSelected ? Colors.orange : Colors.black87,
+              BlendMode.srcIn,
+            ),
           ),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.assignment),
-              Text(
-                'Reservas',
-                style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
-              ),
-            ],
-          ),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.help_outline),
-              Text('Ayuda', style: TextStyle(fontSize: 10)),
-            ],
-          ),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.person_outline),
-              Text('Cuenta', style: TextStyle(fontSize: 10)),
-            ],
+          const SizedBox(height: 4),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+              color: isSelected ? Colors.orange : Colors.black87,
+            ),
           ),
         ],
       ),

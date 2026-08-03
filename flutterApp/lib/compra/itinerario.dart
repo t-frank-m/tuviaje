@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import '../compra/asientos.dart'; // O la pantalla a la que navegue el botón "Ver asientos"
+import '../compra/asientos.dart';
+import '../inicio/ayuda.dart';
+import '../inicio/cuenta.dart';
 
 class ItinerarioPage extends StatefulWidget {
   const ItinerarioPage({super.key});
@@ -10,6 +12,7 @@ class ItinerarioPage extends StatefulWidget {
 }
 
 class _ItinerarioPageState extends State<ItinerarioPage> {
+  final int _currentIndex = 1;
   int _pasajeros = 2;
   final double _precioPorPasajero = 14.00;
 
@@ -24,6 +27,24 @@ class _ItinerarioPageState extends State<ItinerarioPage> {
       setState(() {
         _pasajeros--;
       });
+    }
+  }
+
+  void _onTabTapped(int index) {
+    if (index == _currentIndex) return;
+
+    if (index == 2) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => const AyudaPage()),
+      );
+    } else if (index == 3) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => const CuentaPage()),
+      );
+    } else if (index == 0) {
+      Navigator.popUntil(context, (route) => route.isFirst);
     }
   }
 
@@ -89,7 +110,7 @@ class _ItinerarioPageState extends State<ItinerarioPage> {
                     borderRadius: BorderRadius.circular(16),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.08),
+                        color: Colors.black.withValues(alpha: 0.08),
                         blurRadius: 12,
                         offset: const Offset(0, 4),
                       ),
@@ -151,7 +172,8 @@ class _ItinerarioPageState extends State<ItinerarioPage> {
                           final boxWidth = constraints.constrainWidth();
                           const dashWidth = 4.0;
                           const dashHeight = 1.0;
-                          final dashCount = (boxWidth / (2 * dashWidth)).floor();
+                          final dashCount = (boxWidth / (2 * dashWidth))
+                              .floor();
                           return Flex(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             direction: Axis.horizontal,
@@ -198,7 +220,8 @@ class _ItinerarioPageState extends State<ItinerarioPage> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
                                       'Origen',
@@ -219,7 +242,8 @@ class _ItinerarioPageState extends State<ItinerarioPage> {
                                 ),
                                 SizedBox(height: 16),
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
                                       'Destino',
@@ -447,39 +471,43 @@ class _ItinerarioPageState extends State<ItinerarioPage> {
         color: Colors.grey.shade200,
         borderRadius: BorderRadius.circular(30),
       ),
-      child: const Row(
+      child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.home),
-              Text('Home', style: TextStyle(fontSize: 10)),
-            ],
+          _buildNavItem('assets/images/home-icon.svg', 'Home', 0),
+          _buildNavItem('assets/images/reservas-icon.svg', 'Reservas', 1),
+          _buildNavItem('assets/images/ayuda.svg', 'Ayuda', 2),
+          _buildNavItem('assets/images/cuenta-icon.svg', 'Cuenta', 3),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildNavItem(String svgPath, String label, int index) {
+    final isSelected = _currentIndex == index;
+    return GestureDetector(
+      onTap: () => _onTabTapped(index),
+      behavior: HitTestBehavior.opaque,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SvgPicture.asset(
+            svgPath,
+            width: 22,
+            height: 22,
+            colorFilter: ColorFilter.mode(
+              isSelected ? Colors.orange : Colors.black87,
+              BlendMode.srcIn,
+            ),
           ),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.assignment),
-              Text(
-                'Reservas',
-                style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
-              ),
-            ],
-          ),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.help_outline),
-              Text('Ayuda', style: TextStyle(fontSize: 10)),
-            ],
-          ),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.person_outline),
-              Text('Cuenta', style: TextStyle(fontSize: 10)),
-            ],
+          const SizedBox(height: 4),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+              color: isSelected ? Colors.orange : Colors.black87,
+            ),
           ),
         ],
       ),

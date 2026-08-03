@@ -11,7 +11,7 @@ class InicioPage extends StatefulWidget {
 }
 
 class _InicioPageState extends State<InicioPage> {
-  int _currentIndex = 0;
+  final int _currentIndex = 0;
   String _origen = 'Portoviejo';
   String _destino = 'Quito';
   DateTime _fechaViaje = DateTime.now();
@@ -67,7 +67,7 @@ class _InicioPageState extends State<InicioPage> {
                   ),
                   Container(
                     height: 140,
-                    color: Colors.black.withOpacity(0.3),
+                    color: Colors.black.withValues(alpha: 0.3),
                   ),
                   SvgPicture.asset(
                     'assets/images/logo.svg',
@@ -122,7 +122,7 @@ class _InicioPageState extends State<InicioPage> {
                     borderRadius: BorderRadius.circular(16),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.05),
+                        color: Colors.black.withValues(alpha: 0.05),
                         blurRadius: 10,
                         offset: const Offset(0, 4),
                       ),
@@ -336,7 +336,7 @@ class _InicioPageState extends State<InicioPage> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
+            color: Colors.black.withValues(alpha: 0.1),
             blurRadius: 6,
             offset: const Offset(0, 2),
           ),
@@ -352,7 +352,7 @@ class _InicioPageState extends State<InicioPage> {
                 begin: Alignment.centerLeft,
                 end: Alignment.centerRight,
                 colors: [
-                  Colors.black.withOpacity(0.6),
+                  Colors.black.withValues(alpha: 0.6),
                   Colors.transparent,
                 ],
               ),

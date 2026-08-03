@@ -11,7 +11,7 @@ class CuentaPage extends StatefulWidget {
 }
 
 class _CuentaPageState extends State<CuentaPage> {
-  int _currentIndex = 3;
+  final int _currentIndex = 3;
 
   void _onTabTapped(int index) {
     if (index == _currentIndex) return;
@@ -218,7 +218,7 @@ class _CuentaPageState extends State<CuentaPage> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
+            color: Colors.black.withValues(alpha: 0.04),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
