@@ -29,7 +29,7 @@ class MenuScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              
+
               // Lista de vistas disponibles
               Expanded(
                 child: ListView(
@@ -37,7 +37,8 @@ class MenuScreen extends StatelessWidget {
                     _buildMenuCard(
                       context,
                       title: 'Resultados de Búsqueda',
-                      subtitle: 'Vista principal con listado de cooperativas y pasajes',
+                      subtitle:
+                          'Vista principal con listado de cooperativas y pasajes',
                       icon: Icons.directions_bus,
                       routeName: '/resultados',
                       color: Colors.orange,
@@ -58,7 +59,7 @@ class MenuScreen extends StatelessWidget {
                       routeName: '/itinerario',
                       color: Colors.orange,
                     ),
-                     _buildMenuCard(
+                    _buildMenuCard(
                       context,
                       title: 'asientos',
                       subtitle: 'todo sobre los asientos',
@@ -66,7 +67,7 @@ class MenuScreen extends StatelessWidget {
                       routeName: '/asientos',
                       color: Colors.orange,
                     ),
-                     _buildMenuCard(
+                    _buildMenuCard(
                       context,
                       title: 'pasajeros',
                       subtitle: 'todo sobre los pasajeros',
@@ -107,9 +108,7 @@ class MenuScreen extends StatelessWidget {
     return Card(
       elevation: 2,
       margin: const EdgeInsets.only(bottom: 14),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         leading: CircleAvatar(
@@ -124,7 +123,11 @@ class MenuScreen extends StatelessWidget {
           subtitle,
           style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
         ),
-        trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey),
+        trailing: const Icon(
+          Icons.arrow_forward_ios,
+          size: 16,
+          color: Colors.grey,
+        ),
         onTap: () {
           Navigator.pushNamed(context, routeName);
         },

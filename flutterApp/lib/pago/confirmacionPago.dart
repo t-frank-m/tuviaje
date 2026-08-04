@@ -1,297 +1,202 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+
+import '../models/booking_data.dart';
+import '../widgets/app_bottom_navigation.dart';
 import 'boleto.dart';
 
 class ConfirmacionPagoPage extends StatelessWidget {
-  const ConfirmacionPagoPage({super.key});
+  const ConfirmacionPagoPage({super.key, this.booking});
+
+  final BookingData? booking;
+
+  String _date(DateTime date) =>
+      '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
 
   @override
   Widget build(BuildContext context) {
+    final data = booking;
+    final seats = data?.selectedSeats.join(', ') ?? 'Sin seleccionar';
+    final passengers = data?.passengers ?? const <PassengerData>[];
+    final reference = data == null
+        ? 'TV-000000'
+        : 'TV-${data.travelDate.day}${data.travelDate.month}${data.passengerCount}${data.unitNumber}';
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Stack(
-                alignment: Alignment.center,
-                children: [
-                  Image.asset(
-                    'assets/images/header.png',
-                    height: 120,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                  ),
-                  SvgPicture.asset(
-                    'assets/images/logo.svg',
-                    width: 239.64,
-                    height: 12.0,
-                    fit: BoxFit.contain,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                child: ElevatedButton.icon(
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(
-                    Icons.arrow_back,
-                    color: Colors.black,
-                    size: 18,
-                  ),
-                  label: const Text(
-                    'Regresar',
-                    style: TextStyle(color: Colors.black),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.grey.shade200,
-                    elevation: 0,
-                    shape: const StadiumBorder(),
+        child: Column(
+          children: [
+            Stack(
+              alignment: Alignment.center,
+              children: [
+                Image.asset(
+                  'assets/images/header.png',
+                  height: 120,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                ),
+                Container(height: 120, color: Colors.black38),
+                SvgPicture.asset(
+                  'assets/images/logo.svg',
+                  width: 205,
+                  colorFilter: const ColorFilter.mode(
+                    Colors.white,
+                    BlendMode.srcIn,
                   ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              Center(
-                child: Column(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.orange, width: 4),
-                      ),
-                      child: const Icon(
-                        Icons.check,
-                        color: Colors.orange,
-                        size: 40,
+              ],
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(24, 18, 24, 28),
+                children: [
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: ElevatedButton.icon(
+                      onPressed: () => Navigator.maybePop(context),
+                      icon: const Icon(Icons.arrow_back, size: 18),
+                      label: const Text('Regresar'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.grey.shade200,
+                        foregroundColor: Colors.black87,
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    const Text(
+                  ),
+                  const SizedBox(height: 20),
+                  const Icon(
+                    Icons.check_circle_outline,
+                    color: Colors.orange,
+                    size: 74,
+                  ),
+                  const Center(
+                    child: Text(
                       'PAGO EXITOSO',
                       style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 32.0),
-                      child: Text(
-                        'Tu reserva para origen → destino ha sido confirmada con la unidad #00',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 12, color: Colors.grey),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
-              const Center(
-                child: Column(
-                  children: [
-                    Text(
-                      'REF. PAGO',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
-                      ),
-                    ),
-                    Text(
-                      'COOPERATIVA - 000',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Fecha de pago: 7 de junio de 2026 - 00:00',
-                      style: TextStyle(
-                        fontSize: 12,
+                        fontSize: 19,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    const Text(
-                      'Ruta: Origen → Destino',
-                      style: TextStyle(fontSize: 12),
+                  ),
+                  const SizedBox(height: 6),
+                  Center(
+                    child: Text(
+                      data == null
+                          ? 'Tu reserva ha sido confirmada.'
+                          : 'Tu reserva ${data.origin} → ${data.destination} ha sido confirmada.',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.black45),
                     ),
-                    const SizedBox(height: 4),
-                    const Text(
-                      'Fecha de viaje: 00 de mes de año',
-                      style: TextStyle(fontSize: 12),
+                  ),
+                  const SizedBox(height: 22),
+                  Center(
+                    child: Text(
+                      'REF. PAGO\n$reference',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
-                    const SizedBox(height: 4),
-                    const Text(
-                      'Número de unidad: ##',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
+                  ),
+                  const SizedBox(height: 20),
+                  _line('Fecha de pago', _date(DateTime.now())),
+                  _line(
+                    'Ruta',
+                    data == null
+                        ? 'No disponible'
+                        : '${data.origin} → ${data.destination}',
+                  ),
+                  _line(
+                    'Fecha de viaje',
+                    data == null ? 'No disponible' : _date(data.travelDate),
+                  ),
+                  _line('Cooperativa', data?.cooperative ?? 'No disponible'),
+                  _line(
+                    'Pasajeros',
+                    data?.passengerCount.toString() ?? 'No disponible',
+                  ),
+                  _line(
+                    'Total pagado',
+                    data == null
+                        ? 'No disponible'
+                        : '\$${(data.pricePerPassenger * data.passengerCount).toStringAsFixed(2)}',
+                    bold: true,
+                  ),
+                  _line(
+                    'Unidad',
+                    data?.unitNumber ?? 'No disponible',
+                    bold: true,
+                  ),
+                  _line(
+                    'Andén',
+                    data?.platformNumber ?? 'No disponible',
+                    bold: true,
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Asientos: $seats',
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                      ElevatedButton(
+                        onPressed: () => showDialog<void>(
+                          context: context,
+                          builder: (_) => BoletoPage(booking: data),
+                        ),
+                        child: const Text('Ver boleto'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+                  const Center(
+                    child: Text(
+                      'RESUMEN DE PASAJEROS',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  if (passengers.isEmpty)
+                    const Center(child: Text('Sin información de pasajeros'))
+                  else
+                    ...passengers.map(
+                      (passenger) => ListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.person, color: Colors.grey),
+                        title: Text(
+                          passenger.fullName.toUpperCase(),
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        subtitle: Text(passenger.identification),
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    const Text(
-                      'Número de andén: ##',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text(
-                          'Asientos: 23, 24',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        ElevatedButton(
-                          onPressed: () {
-                            showDialog(
-                              context: context,
-                              builder: (context) => const BoletoPage(),
-                            );
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.orange,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                          ),
-                          child: const Text(
-                            'Ver Boleto',
-                            style: TextStyle(color: Colors.white),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+                ],
               ),
-              const SizedBox(height: 20),
-              const Center(
-                child: Text(
-                  'RESUMEN DE PASAJEROS',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-                ),
-              ),
-              const SizedBox(height: 12),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 32.0, vertical: 4.0),
-                child: Row(
-                  children: [
-                    Icon(Icons.person, color: Colors.grey),
-                    SizedBox(width: 12),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'NOMBRE APELLIDO',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 12,
-                          ),
-                        ),
-                        Text(
-                          'CEDULA',
-                          style: TextStyle(fontSize: 10, color: Colors.grey),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 32.0, vertical: 4.0),
-                child: Row(
-                  children: [
-                    Icon(Icons.person, color: Colors.grey),
-                    SizedBox(width: 12),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'NOMBRE APELLIDO',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 12,
-                          ),
-                        ),
-                        Text(
-                          'CEDULA',
-                          style: TextStyle(fontSize: 10, color: Colors.grey),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 30),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
-      bottomNavigationBar: _buildBottomNavigationBar(),
+      bottomNavigationBar: const AppBottomNavigationBar(activeIndex: 1),
     );
   }
 
-  Widget _buildBottomNavigationBar() {
-    return Container(
-      margin: const EdgeInsets.all(12),
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.grey.shade200,
-        borderRadius: BorderRadius.circular(30),
-      ),
-      child: const Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.home),
-              Text('Home', style: TextStyle(fontSize: 10)),
-            ],
-          ),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.assignment),
-              Text(
-                'Reservas',
-                style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
+  Widget _line(String label, String value, {bool bold = false}) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Text.rich(
+        TextSpan(
+          text: '$label: ',
+          style: const TextStyle(fontWeight: FontWeight.w600),
+          children: [
+            TextSpan(
+              text: value,
+              style: TextStyle(
+                fontWeight: bold ? FontWeight.bold : FontWeight.normal,
               ),
-            ],
-          ),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.help_outline),
-              Text('Ayuda', style: TextStyle(fontSize: 10)),
-            ],
-          ),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.person_outline),
-              Text('Cuenta', style: TextStyle(fontSize: 10)),
-            ],
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }

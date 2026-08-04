@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
+import '../widgets/app_bottom_navigation.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../pago/pago.dart'; // O la siguiente pantalla en el flujo de compra
+import '../models/booking_data.dart';
 
 class PasajerosPage extends StatefulWidget {
-  const PasajerosPage({super.key});
+  const PasajerosPage({super.key, this.passengerCount = 1, this.booking});
+
+  final int passengerCount;
+  final BookingData? booking;
 
   @override
   State<PasajerosPage> createState() => _PasajerosPageState();
@@ -12,26 +17,22 @@ class PasajerosPage extends StatefulWidget {
 class _PasajerosPageState extends State<PasajerosPage> {
   final _formKey = GlobalKey<FormState>();
 
-  // Controladores Pasajero 1
-  final _nombreP1Controller = TextEditingController();
-  final _apellidoP1Controller =  TextEditingController();
-  final _correoP1Controller = TextEditingController();
-  final _identificacionP1Controller = TextEditingController();
+  late final List<_PassengerControllers> _passengers;
 
-  // Controladores Pasajero 2
-  final _nombreP2Controller = TextEditingController();
-  final _apellidoP2Controller = TextEditingController();
-  final _correoP2Controller = TextEditingController();
+  @override
+  void initState() {
+    super.initState();
+    _passengers = List.generate(
+      widget.passengerCount,
+      (_) => _PassengerControllers(),
+    );
+  }
 
   @override
   void dispose() {
-    _nombreP1Controller.dispose();
-    _apellidoP1Controller.dispose();
-    _correoP1Controller.dispose();
-    _identificacionP1Controller.dispose();
-    _nombreP2Controller.dispose();
-    _apellidoP2Controller.dispose();
-    _correoP2Controller.dispose();
+    for (final passenger in _passengers) {
+      passenger.dispose();
+    }
     super.dispose();
   }
 
@@ -159,7 +160,8 @@ class _PasajerosPageState extends State<PasajerosPage> {
                           final boxWidth = constraints.constrainWidth();
                           const dashWidth = 4.0;
                           const dashHeight = 1.0;
-                          final dashCount = (boxWidth / (2 * dashWidth)).floor();
+                          final dashCount = (boxWidth / (2 * dashWidth))
+                              .floor();
                           return Flex(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             direction: Axis.horizontal,
@@ -206,7 +208,8 @@ class _PasajerosPageState extends State<PasajerosPage> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
                                       'Origen',
@@ -227,7 +230,8 @@ class _PasajerosPageState extends State<PasajerosPage> {
                                 ),
                                 SizedBox(height: 16),
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
                                       'Destino',
@@ -278,94 +282,10 @@ class _PasajerosPageState extends State<PasajerosPage> {
                       const SizedBox(height: 20),
 
                       // PASAJERO 1
-                      _buildHeaderPasajero('Pasajero 1'),
-                      const SizedBox(height: 12),
-                      _buildInputField(
-                        controller: _nombreP1Controller,
-                        hintText: 'Nombre',
+                      ..._passengers.asMap().entries.map(
+                        (entry) =>
+                            _buildPassengerForm(entry.value, entry.key + 1),
                       ),
-                      const SizedBox(height: 10),
-                      _buildInputField(
-                        controller: _apellidoP1Controller,
-                        hintText: 'Apellido',
-                      ),
-                      const SizedBox(height: 10),
-                      _buildInputField(
-                        controller: _correoP1Controller,
-                        hintText: 'Correo electrónico (opcional)',
-                        keyboardType: TextInputType.emailAddress,
-                      ),
-                      const SizedBox(height: 10),
-                      // Fila con Identificación y Botón Verificar
-                      Row(
-                        children: [
-                          Expanded(
-                            flex: 3,
-                            child: _buildInputField(
-                              controller: _identificacionP1Controller,
-                              hintText: 'Identificación',
-                              keyboardType: TextInputType.number,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            flex: 2,
-                            child: Container(
-                              height: 48,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(12),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withOpacity(0.04),
-                                    blurRadius: 6,
-                                    offset: const Offset(0, 2),
-                                  ),
-                                ],
-                              ),
-                              child: OutlinedButton(
-                                onPressed: () {
-                                  // Lógica de verificación de cédula / ID
-                                },
-                                style: OutlinedButton.styleFrom(
-                                  side: BorderSide(color: Colors.grey.shade300),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                ),
-                                child: const Text(
-                                  'Verificar',
-                                  style: TextStyle(
-                                    color: Colors.black87,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 28),
-
-                      // PASAJERO 2
-                      _buildHeaderPasajero('Pasajero 2'),
-                      const SizedBox(height: 12),
-                      _buildInputField(
-                        controller: _nombreP2Controller,
-                        hintText: 'Nombre',
-                      ),
-                      const SizedBox(height: 10),
-                      _buildInputField(
-                        controller: _apellidoP2Controller,
-                        hintText: 'Apellido',
-                      ),
-                      const SizedBox(height: 10),
-                      _buildInputField(
-                        controller: _correoP2Controller,
-                        hintText: 'Correo electrónico (opcional)',
-                        keyboardType: TextInputType.emailAddress,
-                      ),
-                      const SizedBox(height: 24),
 
                       // Botón Continuar
                       Center(
@@ -375,7 +295,25 @@ class _PasajerosPageState extends State<PasajerosPage> {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) => const PagoPage(),
+                                  builder: (context) => PagoPage(
+                                    booking: widget.booking?.copyWith(
+                                      passengers: _passengers
+                                          .map(
+                                            (passenger) => PassengerData(
+                                              name: passenger.name.text.trim(),
+                                              lastName: passenger.lastName.text
+                                                  .trim(),
+                                              identification: passenger
+                                                  .identification
+                                                  .text
+                                                  .trim(),
+                                              email: passenger.email.text
+                                                  .trim(),
+                                            ),
+                                          )
+                                          .toList(),
+                                    ),
+                                  ),
                                 ),
                               );
                             }
@@ -416,7 +354,7 @@ class _PasajerosPageState extends State<PasajerosPage> {
                             ),
                             const SizedBox(width: 8),
                             Image.asset(
-                              'assets/images/cooperativa_logo.png',
+                              'assets/images/trans.png',
                               height: 28,
                               fit: BoxFit.contain,
                               errorBuilder: (context, error, stackTrace) {
@@ -442,7 +380,7 @@ class _PasajerosPageState extends State<PasajerosPage> {
           ),
         ),
       ),
-      bottomNavigationBar: _buildBottomNavigationBar(),
+      bottomNavigationBar: const AppBottomNavigationBar(activeIndex: 1),
     );
   }
 
@@ -460,12 +398,59 @@ class _PasajerosPageState extends State<PasajerosPage> {
         const SizedBox(width: 8),
         Text(
           titulo,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 13,
-          ),
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
         ),
       ],
+    );
+  }
+
+  Widget _buildPassengerForm(_PassengerControllers passenger, int number) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 28),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildHeaderPasajero('Pasajero $number'),
+          const SizedBox(height: 12),
+          _buildInputField(controller: passenger.name, hintText: 'Nombre'),
+          const SizedBox(height: 10),
+          _buildInputField(
+            controller: passenger.lastName,
+            hintText: 'Apellido',
+          ),
+          const SizedBox(height: 10),
+          _buildInputField(
+            controller: passenger.email,
+            hintText: 'Correo electrónico (opcional)',
+            keyboardType: TextInputType.emailAddress,
+            isRequired: false,
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                flex: 3,
+                child: _buildInputField(
+                  controller: passenger.identification,
+                  hintText: 'Identificación',
+                  keyboardType: TextInputType.number,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                flex: 2,
+                child: SizedBox(
+                  height: 48,
+                  child: OutlinedButton(
+                    onPressed: () {},
+                    child: const Text('Verificar'),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
@@ -473,6 +458,7 @@ class _PasajerosPageState extends State<PasajerosPage> {
     required TextEditingController controller,
     required String hintText,
     TextInputType keyboardType = TextInputType.text,
+    bool isRequired = true,
   }) {
     return Container(
       decoration: BoxDecoration(
@@ -489,13 +475,15 @@ class _PasajerosPageState extends State<PasajerosPage> {
       child: TextFormField(
         controller: controller,
         keyboardType: keyboardType,
+        validator: isRequired
+            ? (value) => value == null || value.trim().isEmpty
+                  ? 'Este campo es obligatorio'
+                  : null
+            : null,
         style: const TextStyle(fontSize: 12),
         decoration: InputDecoration(
           hintText: hintText,
-          hintStyle: TextStyle(
-            color: Colors.grey.shade400,
-            fontSize: 12,
-          ),
+          hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 12),
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 16,
             vertical: 12,
@@ -562,5 +550,19 @@ class _PasajerosPageState extends State<PasajerosPage> {
         ],
       ),
     );
+  }
+}
+
+class _PassengerControllers {
+  final name = TextEditingController();
+  final lastName = TextEditingController();
+  final email = TextEditingController();
+  final identification = TextEditingController();
+
+  void dispose() {
+    name.dispose();
+    lastName.dispose();
+    email.dispose();
+    identification.dispose();
   }
 }

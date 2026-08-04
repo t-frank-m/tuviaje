@@ -24,7 +24,8 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   void _iniciarSesion() async {
-    if (_emailController.text.trim().isEmpty || _passwordController.text.trim().isEmpty) {
+    if (_emailController.text.trim().isEmpty ||
+        _passwordController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Por favor, ingresa tu correo y contraseña.'),
@@ -69,39 +70,44 @@ class _LoginPageState extends State<LoginPage> {
             child: Column(
               children: [
                 // Header naranja curvo con icono Bus.svg y logo.svg
-                Container(
+                SizedBox(
+                  height: 315,
                   width: double.infinity,
-                  padding: const EdgeInsets.only(top: 60, bottom: 40),
-                  decoration: const BoxDecoration(
-                    color: Colors.orange,
-                    borderRadius: BorderRadius.vertical(
-                      bottom: Radius.circular(160),
+                  child: ClipPath(
+                    clipper: _LoginHeaderClipper(),
+                    child: Container(
+                      width: double.infinity,
+                      color: Colors.orange,
+                      child: Stack(
+                        alignment: Alignment.topCenter,
+                        children: [
+                          Positioned(
+                            top: 60,
+                            child: Column(
+                              children: [
+                                SvgPicture.asset(
+                                  'assets/images/Bus.svg',
+                                  width: 72,
+                                  height: 72,
+                                ),
+                                const SizedBox(height: 28),
+                                SvgPicture.asset(
+                                  'assets/images/logo.svg',
+                                  width: 170,
+                                  colorFilter: const ColorFilter.mode(
+                                    Colors.white,
+                                    BlendMode.srcIn,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      SvgPicture.asset(
-                        'assets/images/Bus.svg',
-                        width: 90,
-                        height: 90,
-                        fit: BoxFit.contain,
-                      ),
-                      const SizedBox(height: 12),
-                      SvgPicture.asset(
-                        'assets/images/logo.svg',
-                        width: 200,
-                        height: 20,
-                        colorFilter: const ColorFilter.mode(
-                          Colors.white,
-                          BlendMode.srcIn,
-                        ),
-                        fit: BoxFit.contain,
-                      ),
-                    ],
-                  ),
                 ),
-                const SizedBox(height: 30),
+                const SizedBox(height: 26),
 
                 // Formulario de login
                 Padding(
@@ -320,4 +326,23 @@ class _LoginPageState extends State<LoginPage> {
       ),
     );
   }
+}
+
+class _LoginHeaderClipper extends CustomClipper<Path> {
+  @override
+  Path getClip(Size size) {
+    return Path()
+      ..lineTo(0, size.height * 0.68)
+      ..quadraticBezierTo(
+        size.width * 0.5,
+        size.height * 1.03,
+        size.width,
+        size.height * 0.68,
+      )
+      ..lineTo(size.width, 0)
+      ..close();
+  }
+
+  @override
+  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
 }

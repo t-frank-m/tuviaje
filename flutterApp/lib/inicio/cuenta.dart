@@ -54,7 +54,10 @@ class _CuentaPageState extends State<CuentaPage> {
                 (route) => false,
               );
             },
-            child: const Text('Sí, cerrar sesión', style: TextStyle(color: Colors.red)),
+            child: const Text(
+              'Sí, cerrar sesión',
+              style: TextStyle(color: Colors.red),
+            ),
           ),
         ],
       ),
@@ -90,7 +93,10 @@ class _CuentaPageState extends State<CuentaPage> {
                     backgroundColor: Colors.grey.shade200,
                     elevation: 0,
                     shape: const StadiumBorder(),
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 30),
@@ -152,7 +158,9 @@ class _CuentaPageState extends State<CuentaPage> {
                   title: 'Rutas asignadas',
                   onTap: () {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Rutas asignadas próximamente')),
+                      const SnackBar(
+                        content: Text('Rutas asignadas próximamente'),
+                      ),
                     );
                   },
                 ),
@@ -164,7 +172,9 @@ class _CuentaPageState extends State<CuentaPage> {
                   title: 'Notificaciones',
                   onTap: () {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Notificaciones próximamente')),
+                      const SnackBar(
+                        content: Text('Notificaciones próximamente'),
+                      ),
                     );
                   },
                 ),
@@ -177,7 +187,9 @@ class _CuentaPageState extends State<CuentaPage> {
                   onTap: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (context) => const AyudaPage()),
+                      MaterialPageRoute(
+                        builder: (context) => const AyudaPage(),
+                      ),
                     );
                   },
                 ),
@@ -237,11 +249,7 @@ class _CuentaPageState extends State<CuentaPage> {
       child: ListTile(
         onTap: onTap,
         contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-        leading: SvgPicture.asset(
-          svgPath,
-          width: 26,
-          height: 26,
-        ),
+        leading: SvgPicture.asset(svgPath, width: 26, height: 26),
         title: Text(
           title,
           style: TextStyle(

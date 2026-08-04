@@ -1,11 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../widgets/app_bottom_navigation.dart';
+import '../models/booking_data.dart';
 import '../compra/pasajeros.dart'; // Ajusta según la pantalla de destino para "Continuar"
 
 enum EstadoAsiento { disponible, seleccionado, reservado }
 
 class AsientosPage extends StatefulWidget {
-  const AsientosPage({super.key});
+  const AsientosPage({
+    super.key,
+    this.passengerCount = 1,
+    this.cooperative = 'Transportes Esmeraldas',
+    this.cooperativeLogoPath = 'assets/images/trans.png',
+    this.booking,
+  });
+  final int passengerCount;
+  final String cooperative;
+  final String cooperativeLogoPath;
+  final BookingData? booking;
 
   @override
   State<AsientosPage> createState() => _AsientosPageState();
@@ -15,11 +27,21 @@ class _AsientosPageState extends State<AsientosPage> {
   // Matriz interactiva para simular el mapa de asientos (Filas A, B, C, D)
   // 0: Disponible, 1: Seleccionado (tu asiento), 2: Reservado/Ocupado
   final List<List<int>> _mapaAsientos = [
-    [0, 1, 0, 0, 2, 0, 0], // Fila D
-    [0, 0, 0, 1, 0, 0, 0], // Fila C
+    [0, 0, 0, 0, 2, 0, 0], // Fila D
+    [0, 0, 0, 0, 0, 0, 0], // Fila C
     [0, 0, 0, 0, 2, 0, 0], // Fila B
     [0, 2, 0, 0, 2, 0, 0], // Fila A
   ];
+
+  List<int> get _selectedSeatNumbers {
+    final seats = <int>[];
+    for (var row = 0; row < _mapaAsientos.length; row++) {
+      for (var column = 0; column < _mapaAsientos[row].length; column++) {
+        if (_mapaAsientos[row][column] == 1) seats.add(row * 7 + column + 1);
+      }
+    }
+    return seats;
+  }
 
   int get _asientosSeleccionadosCount {
     int total = 0;
@@ -32,8 +54,19 @@ class _AsientosPageState extends State<AsientosPage> {
   }
 
   void _toggleAsiento(int fila, int columna) {
-    if (_mapaAsientos[fila][columna] == 2)
-      return; // Si está reservado no hace nada
+    if (_mapaAsientos[fila][columna] == 2) return;
+
+    if (_mapaAsientos[fila][columna] == 0 &&
+        _asientosSeleccionadosCount >= widget.passengerCount) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Solo puedes seleccionar ${widget.passengerCount} asiento${widget.passengerCount == 1 ? '' : 's'}.',
+          ),
+        ),
+      );
+      return;
+    }
 
     setState(() {
       if (_mapaAsientos[fila][columna] == 1) {
@@ -339,6 +372,7 @@ class _AsientosPageState extends State<AsientosPage> {
                                             children: List.generate(
                                               _mapaAsientos[i].length,
                                               (col) => GestureDetector(
+                                                key: Key('seat-$i-$col'),
                                                 onTap: () =>
                                                     _toggleAsiento(i, col),
                                                 child: Container(
@@ -431,7 +465,7 @@ class _AsientosPageState extends State<AsientosPage> {
                                 child: Row(
                                   children: [
                                     Text(
-                                      '$_asientosSeleccionadosCount',
+                                      '$_asientosSeleccionadosCount/${widget.passengerCount}',
                                       style: const TextStyle(
                                         fontWeight: FontWeight.bold,
                                       ),
@@ -444,14 +478,24 @@ class _AsientosPageState extends State<AsientosPage> {
                             ],
                           ),
                           ElevatedButton(
-                            onPressed: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => const PasajerosPage(),
-                                ),
-                              );
-                            },
+                            key: const Key('continue-seats'),
+                            onPressed:
+                                _asientosSeleccionadosCount ==
+                                    widget.passengerCount
+                                ? () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => PasajerosPage(
+                                          passengerCount: widget.passengerCount,
+                                          booking: widget.booking?.copyWith(
+                                            selectedSeats: _selectedSeatNumbers,
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  }
+                                : null,
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.orange,
                               padding: const EdgeInsets.symmetric(
@@ -492,12 +536,13 @@ class _AsientosPageState extends State<AsientosPage> {
                     ),
                     const SizedBox(width: 8),
                     Image.asset(
-                      'assets/images/cooperativa_logo.png',
-                      height: 28,
+                      widget.cooperativeLogoPath,
+                      height: 26,
+                      width: 58,
                       fit: BoxFit.contain,
                       errorBuilder: (context, error, stackTrace) {
-                        return const Text(
-                          'Trans. Esmeraldas',
+                        return Text(
+                          widget.cooperative,
                           style: TextStyle(
                             fontSize: 11,
                             color: Colors.orange,
@@ -514,7 +559,7 @@ class _AsientosPageState extends State<AsientosPage> {
           ),
         ),
       ),
-      bottomNavigationBar: _buildBottomNavigationBar(),
+      bottomNavigationBar: const AppBottomNavigationBar(activeIndex: 1),
     );
   }
 

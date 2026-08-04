@@ -1,107 +1,111 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../models/booking_data.dart';
+
 class BoletoPage extends StatelessWidget {
-  const BoletoPage({super.key});
+  const BoletoPage({super.key, this.booking});
+  final BookingData? booking;
+
+  String _date(DateTime date) =>
+      '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    final passengers =
+        booking?.passengers.map((passenger) => passenger.fullName).join(', ') ??
+        'No disponible';
+    return Dialog.fullscreen(
       backgroundColor: Colors.black,
-      body: SafeArea(
+      child: SafeArea(
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
+              padding: const EdgeInsets.fromLTRB(18, 18, 18, 8),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const SizedBox(width: 24),
-                  SvgPicture.asset(
-                    'assets/images/logo.svg',
-                    width: 240,
-                    height: 12.02,
-                    fit: BoxFit.contain,
-                  ),
-                  GestureDetector(
-                    onTap: () => Navigator.pop(context),
-                    child: const Icon(
-                      Icons.cancel,
-                      color: Colors.white,
-                      size: 24,
+                  const SizedBox(width: 40),
+                  Expanded(
+                    child: SvgPicture.asset(
+                      'assets/images/logo.svg',
+                      height: 18,
+                      colorFilter: const ColorFilter.mode(
+                        Colors.white,
+                        BlendMode.srcIn,
+                      ),
                     ),
+                  ),
+                  IconButton(
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(Icons.close, color: Colors.white),
                   ),
                 ],
               ),
             ),
-            const Spacer(),
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 24),
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(24, 18, 24, 24),
                 children: [
-                  const Text(
-                    'Cooperativa - 000',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                  ),
-                  const SizedBox(height: 16),
-                  const Icon(Icons.qr_code_2, size: 180, color: Colors.black),
-                  const SizedBox(height: 16),
-                  const Align(
-                    alignment: Alignment.centerLeft,
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(18),
+                    ),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        if (booking != null)
+                          Image.asset(
+                            booking!.cooperativeLogoPath,
+                            height: 42,
+                            width: 90,
+                            fit: BoxFit.contain,
+                          ),
+                        const SizedBox(height: 8),
                         Text(
-                          'Fecha de pago: 7 de junio de 2026 - 00:00',
-                          style: TextStyle(
-                            fontSize: 11,
+                          booking?.cooperative ?? 'Cooperativa',
+                          style: const TextStyle(
+                            fontSize: 16,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        SizedBox(height: 4),
-                        Text(
-                          'Ruta: Origen → Destino',
-                          style: TextStyle(fontSize: 11),
+                        const SizedBox(height: 14),
+                        const Icon(Icons.qr_code_2, size: 180),
+                        const SizedBox(height: 14),
+                        _row(
+                          'Ruta',
+                          booking == null
+                              ? 'No disponible'
+                              : '${booking!.origin} → ${booking!.destination}',
                         ),
-                        SizedBox(height: 4),
-                        Text(
-                          'Fecha de viaje: 00 de mes de año',
-                          style: TextStyle(fontSize: 11),
+                        _row(
+                          'Fecha de viaje',
+                          booking == null
+                              ? 'No disponible'
+                              : _date(booking!.travelDate),
                         ),
-                        SizedBox(height: 4),
-                        Text(
-                          'Número de unidad: ##',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                          ),
+                        _row(
+                          'Horario',
+                          booking == null
+                              ? 'No disponible'
+                              : '${booking!.departureTime} – ${booking!.arrivalTime}',
                         ),
-                        SizedBox(height: 4),
-                        Text(
-                          'Número de andén: ##',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                          ),
+                        _row('Unidad', booking?.unitNumber ?? 'No disponible'),
+                        _row(
+                          'Andén',
+                          booking?.platformNumber ?? 'No disponible',
                         ),
-                        SizedBox(height: 4),
-                        Text(
-                          'Asientos: 23, 24',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                          ),
+                        _row(
+                          'Asientos',
+                          booking?.selectedSeats.join(', ') ?? 'No disponible',
                         ),
-                        SizedBox(height: 4),
-                        Text(
-                          'Pasajeros: Pasajero 1, Pasajero 2',
-                          style: TextStyle(fontSize: 11),
+                        _row('Pasajeros', passengers),
+                        _row(
+                          'Total',
+                          booking == null
+                              ? 'No disponible'
+                              : '\$${(booking!.pricePerPassenger * booking!.passengerCount).toStringAsFixed(2)}',
+                          bold: true,
                         ),
                       ],
                     ),
@@ -109,27 +113,49 @@ class BoletoPage extends StatelessWidget {
                 ],
               ),
             ),
-            const Spacer(),
-            ElevatedButton(
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Descarga iniciada...')),
-                );
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.white,
-                foregroundColor: Colors.black,
-                shape: const StadiumBorder(),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 32,
-                  vertical: 12,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 22),
+              child: SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Descarga iniciada...')),
+                  ),
+                  icon: const Icon(Icons.download),
+                  label: const Text('Descargar boleto'),
                 ),
               ),
-              child: const Text('Descarga aquí'),
             ),
-            const SizedBox(height: 20),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _row(String label, String value, {bool bold = false}) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 104,
+            child: Text(
+              label,
+              style: const TextStyle(fontSize: 11, color: Colors.black54),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.right,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: bold ? FontWeight.bold : FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

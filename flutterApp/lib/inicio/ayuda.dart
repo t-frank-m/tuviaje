@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/app_bottom_navigation.dart';
 
 class AyudaPage extends StatelessWidget {
   const AyudaPage({super.key});
@@ -30,6 +31,15 @@ class AyudaPage extends StatelessWidget {
           ],
         ),
       ),
+      floatingActionButton: FloatingActionButton.small(
+        heroTag: 'back-help',
+        onPressed: () => Navigator.maybePop(context),
+        backgroundColor: Colors.white,
+        foregroundColor: Colors.black87,
+        child: const Icon(Icons.arrow_back),
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
+      bottomNavigationBar: const AppBottomNavigationBar(activeIndex: 2),
     );
   }
 }

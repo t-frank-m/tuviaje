@@ -1,10 +1,13 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import '../widgets/app_bottom_navigation.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'confirmacionPago.dart';
+import '../models/booking_data.dart';
 
 class PagoPage extends StatefulWidget {
-  const PagoPage({super.key});
+  const PagoPage({super.key, this.booking});
+  final BookingData? booking;
 
   @override
   State<PagoPage> createState() => _PagoPageState();
@@ -12,6 +15,10 @@ class PagoPage extends StatefulWidget {
 
 class _PagoPageState extends State<PagoPage> {
   int _selectedMethod = 0;
+
+  double get _total =>
+      (widget.booking?.pricePerPassenger ?? 0) *
+      (widget.booking?.passengerCount ?? 0);
 
   final TextEditingController _cardNumberController = TextEditingController();
   final TextEditingController _expiryDateController = TextEditingController();
@@ -50,8 +57,8 @@ class _PagoPageState extends State<PagoPage> {
       builder: (BuildContext context) {
         return CupertinoAlertDialog(
           title: const Text('Confirmar Pago'),
-          content: const Text(
-            '¿Estás seguro de que deseas proceder con el pago de \$24.00?',
+          content: Text(
+            '¿Estás seguro de que deseas proceder con el pago de \$${_total.toStringAsFixed(2)}?',
           ),
           actions: <Widget>[
             CupertinoDialogAction(
@@ -70,7 +77,8 @@ class _PagoPageState extends State<PagoPage> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => const ConfirmacionPagoPage(),
+                    builder: (context) =>
+                        ConfirmacionPagoPage(booking: widget.booking),
                   ),
                 );
               },
@@ -251,11 +259,11 @@ class _PagoPageState extends State<PagoPage> {
                 padding: EdgeInsets.symmetric(horizontal: 24.0, vertical: 8.0),
                 child: Divider(thickness: 1),
               ),
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(horizontal: 24.0),
                 child: Text(
-                  'Asientos: 23, 24',
-                  style: TextStyle(fontWeight: FontWeight.bold),
+                  'Asientos: ${widget.booking?.selectedSeats.join(', ') ?? 'No disponible'}',
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
               ),
               const SizedBox(height: 24),
@@ -405,12 +413,13 @@ class _PagoPageState extends State<PagoPage> {
                         color: Colors.grey.shade200,
                         borderRadius: BorderRadius.circular(20),
                       ),
-                      child: const Text(
-                        'Total: \$24.00',
-                        style: TextStyle(fontWeight: FontWeight.bold),
+                      child: Text(
+                        'Total: \$${_total.toStringAsFixed(2)}',
+                        style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                     ),
                     ElevatedButton(
+                      key: const Key('pay-button'),
                       onPressed: _intentarPagar,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.orange,
@@ -438,7 +447,7 @@ class _PagoPageState extends State<PagoPage> {
           ),
         ),
       ),
-      bottomNavigationBar: _buildBottomNavigationBar(),
+      bottomNavigationBar: const AppBottomNavigationBar(activeIndex: 1),
     );
   }
 
@@ -453,6 +462,7 @@ class _PagoPageState extends State<PagoPage> {
           ),
           const SizedBox(height: 8),
           DropdownButtonFormField<String>(
+            key: const Key('digital-wallet-dropdown'),
             decoration: InputDecoration(
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 12,
@@ -466,7 +476,7 @@ class _PagoPageState extends State<PagoPage> {
               'Seleccionar billetera',
               style: TextStyle(fontSize: 12),
             ),
-            items: ['Yape', 'Plin', 'Tunki'].map((String value) {
+            items: ['DeUna', 'PeiGo', 'Kushki'].map((String value) {
               return DropdownMenuItem<String>(
                 value: value,
                 child: Text(value, style: const TextStyle(fontSize: 12)),
@@ -481,7 +491,7 @@ class _PagoPageState extends State<PagoPage> {
 
   Widget _buildAgencyPaymentForm() {
     return const Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 32.0, vertical: 8.0),
+      padding: EdgeInsets.symmetric(horizontal: 32.0, vertical: 8.0),
       child: Card(
         color: Color(0xFFFDF2E9),
         elevation: 0,

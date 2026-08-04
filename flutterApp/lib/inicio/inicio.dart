@@ -2,6 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'ayuda.dart';
 import 'cuenta.dart';
+import '../compra/resultados.dart';
+
+const destinosDisponibles = <String>[
+  'Portoviejo',
+  'Guayaquil',
+  'Bahía de Caraquez'
+  'Quito',
+  'Huaquillas',
+  'Quevedo',
+  'Chone',
+  'Santo Domingo',
+  'Cuenca',
+  'Atacames',
+  'Muisne',
+  'Machala',
+  'Pedernales',
+];
 
 class InicioPage extends StatefulWidget {
   const InicioPage({super.key});
@@ -21,6 +38,32 @@ class _InicioPageState extends State<InicioPage> {
       final temp = _origen;
       _origen = _destino;
       _destino = temp;
+    });
+  }
+
+  Future<void> _selectDestination({required bool origin}) async {
+    final selected = await showSearch<String>(
+      context: context,
+      delegate: _DestinationSearchDelegate(
+        destinations: destinosDisponibles,
+        title: origin ? 'Selecciona el origen' : 'Selecciona el destino',
+      ),
+    );
+    if (selected == null || selected.isEmpty || !mounted) return;
+    if (origin && selected == _destino || !origin && selected == _origen) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('El origen y el destino deben ser diferentes.'),
+        ),
+      );
+      return;
+    }
+    setState(() {
+      if (origin) {
+        _origen = selected;
+      } else {
+        _destino = selected;
+      }
     });
   }
 
@@ -138,35 +181,38 @@ class _InicioPageState extends State<InicioPage> {
                       Row(
                         children: [
                           Expanded(
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 10,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.orange,
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Text(
-                                    'Origen',
-                                    style: TextStyle(
-                                      fontSize: 10,
-                                      color: Colors.white70,
+                            child: GestureDetector(
+                              onTap: () => _selectDestination(origin: true),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 10,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.orange,
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text(
+                                      'Origen',
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        color: Colors.white70,
+                                      ),
                                     ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    _origen,
-                                    style: const TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.white,
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      _origen,
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.white,
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
                           ),
@@ -179,36 +225,41 @@ class _InicioPageState extends State<InicioPage> {
                             onPressed: _swapOrigenDestino,
                           ),
                           Expanded(
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 10,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.grey.shade100,
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(color: Colors.grey.shade300),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Destino',
-                                    style: TextStyle(
-                                      fontSize: 10,
-                                      color: Colors.grey.shade600,
-                                    ),
+                            child: GestureDetector(
+                              onTap: () => _selectDestination(origin: false),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 10,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.grey.shade100,
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(
+                                    color: Colors.grey.shade300,
                                   ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    _destino,
-                                    style: const TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.bold,
-                                      color: Colors.black87,
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Destino',
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        color: Colors.grey.shade600,
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      _destino,
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.black87,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
@@ -272,21 +323,35 @@ class _InicioPageState extends State<InicioPage> {
                           const SizedBox(width: 8),
                           Expanded(
                             flex: 2,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 12,
-                              ),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(color: Colors.grey.shade300),
-                              ),
-                              child: Center(
-                                child: Text(
-                                  'Solo ida',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: Colors.grey.shade700,
+                            child: InkWell(
+                              onTap: () {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                      'Por ahora solo se pueden comprar boletos de ida.',
+                                    ),
+                                  ),
+                                );
+                              },
+                              borderRadius: BorderRadius.circular(10),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 12,
+                                ),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(
+                                    color: Colors.grey.shade300,
+                                  ),
+                                ),
+                                child: Center(
+                                  child: Text(
+                                    'Solo ida',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.grey.shade700,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -312,7 +377,16 @@ class _InicioPageState extends State<InicioPage> {
                               ),
                             );
 
-                            Navigator.pushNamed(context, '/resultados');
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => BusquedaViajesScreen(
+                                  origin: _origen,
+                                  destination: _destino,
+                                  travelDate: _fechaViaje,
+                                ),
+                              ),
+                            );
                           },
                           icon: const Icon(Icons.search, color: Colors.white),
                           label: const Text(
@@ -452,4 +526,52 @@ class _InicioPageState extends State<InicioPage> {
       ),
     );
   }
+}
+
+class _DestinationSearchDelegate extends SearchDelegate<String> {
+  _DestinationSearchDelegate({
+    required this.destinations,
+    required String title,
+  }) : super(searchFieldLabel: title);
+
+  final List<String> destinations;
+
+  List<String> get _matches {
+    final normalized = query.trim().toLowerCase();
+    if (normalized.isEmpty) return destinations;
+    return destinations
+        .where((destination) => destination.toLowerCase().contains(normalized))
+        .toList();
+  }
+
+  @override
+  List<Widget>? buildActions(BuildContext context) => [
+    if (query.isNotEmpty)
+      IconButton(icon: const Icon(Icons.clear), onPressed: () => query = ''),
+  ];
+
+  @override
+  Widget? buildLeading(BuildContext context) => IconButton(
+    icon: const Icon(Icons.arrow_back),
+    onPressed: () => close(context, ''),
+  );
+
+  @override
+  Widget buildResults(BuildContext context) => _list();
+
+  @override
+  Widget buildSuggestions(BuildContext context) => _list();
+
+  Widget _list() => ListView.separated(
+    itemCount: _matches.length,
+    separatorBuilder: (_, _) => const Divider(height: 1),
+    itemBuilder: (context, index) {
+      final destination = _matches[index];
+      return ListTile(
+        leading: const Icon(Icons.location_on_outlined, color: Colors.orange),
+        title: Text(destination),
+        onTap: () => close(context, destination),
+      );
+    },
+  );
 }

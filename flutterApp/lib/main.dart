@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'theme/app_theme.dart';
 
 import 'inicio/login.dart';
 
@@ -22,17 +22,14 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Tu Viaje',
-      theme: ThemeData(
-        primarySwatch: Colors.orange,
-        textTheme: GoogleFonts.archivoTextTheme(Theme.of(context).textTheme),
-      ),
+      theme: AppTheme.light,
       home: const LoginPage(),
       routes: {
         '/menu': (context) => const MenuScreen(),
         '/pago': (context) => const PagoPage(),
-        '/resultados': (context) => const BusquedaViajesScreen(),
+        '/resultados': (context) => BusquedaViajesScreen(),
         '/itinerario': (context) => const ItinerarioPage(),
-        '/asientos': (context) => const AsientosPage(),
+        '/asientos': (context) => const AsientosPage(passengerCount: 1),
         '/pasajeros': (context) => const PasajerosPage(),
       },
     );

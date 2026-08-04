@@ -1,19 +1,39 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../widgets/app_bottom_navigation.dart';
+import '../models/booking_data.dart';
 import '../compra/asientos.dart'; // O la pantalla a la que navegue el botón "Ver asientos"
 
 class ItinerarioPage extends StatefulWidget {
-  const ItinerarioPage({super.key});
+  const ItinerarioPage({
+    super.key,
+    this.cooperative = 'Transportes Esmeraldas',
+    this.cooperativeLogoPath = 'assets/images/trans.png',
+    this.booking,
+  });
+
+  final String cooperative;
+  final String cooperativeLogoPath;
+  final BookingData? booking;
 
   @override
   State<ItinerarioPage> createState() => _ItinerarioPageState();
 }
 
 class _ItinerarioPageState extends State<ItinerarioPage> {
+  static const int _maxPasajeros = 24;
   int _pasajeros = 2;
   final double _precioPorPasajero = 14.00;
 
   void _incrementarPasajeros() {
+    if (_pasajeros >= _maxPasajeros) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Este bus tiene un máximo de 24 asientos disponibles.'),
+        ),
+      );
+      return;
+    }
     setState(() {
       _pasajeros++;
     });
@@ -151,7 +171,8 @@ class _ItinerarioPageState extends State<ItinerarioPage> {
                           final boxWidth = constraints.constrainWidth();
                           const dashWidth = 4.0;
                           const dashHeight = 1.0;
-                          final dashCount = (boxWidth / (2 * dashWidth)).floor();
+                          final dashCount = (boxWidth / (2 * dashWidth))
+                              .floor();
                           return Flex(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             direction: Axis.horizontal,
@@ -198,7 +219,8 @@ class _ItinerarioPageState extends State<ItinerarioPage> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
                                       'Origen',
@@ -219,7 +241,8 @@ class _ItinerarioPageState extends State<ItinerarioPage> {
                                 ),
                                 SizedBox(height: 16),
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
                                       'Destino',
@@ -344,7 +367,15 @@ class _ItinerarioPageState extends State<ItinerarioPage> {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) => const AsientosPage(),
+                                  builder: (context) => AsientosPage(
+                                    passengerCount: _pasajeros,
+                                    booking: widget.booking?.copyWith(
+                                      passengerCount: _pasajeros,
+                                    ),
+                                    cooperative: widget.cooperative,
+                                    cooperativeLogoPath:
+                                        widget.cooperativeLogoPath,
+                                  ),
                                 ),
                               );
                             },
@@ -377,65 +408,51 @@ class _ItinerarioPageState extends State<ItinerarioPage> {
               // Imagen del bus y sección de operador
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                child: Row(
-                  children: [
-                    // Imagen del bus (ajusta la ruta según tengas configurados tus assets)
-                    Expanded(
-                      flex: 3,
-                      child: Image.asset(
-                        'assets/images/bus.png', // Asegúrate de agregar la imagen del bus en tus assets
-                        fit: BoxFit.contain,
-                        errorBuilder: (context, error, stackTrace) {
-                          return const Icon(
-                            Icons.directions_bus,
-                            size: 80,
-                            color: Colors.orange,
-                          );
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    // Logo del operador
-                    Expanded(
-                      flex: 2,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          const Text(
-                            'Operado por:',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Image.asset(
-                            'assets/images/cooperativa_logo.png', // Logo de la cooperativa
-                            height: 35,
-                            fit: BoxFit.contain,
-                            errorBuilder: (context, error, stackTrace) {
-                              return const Text(
-                                'Trans. Esmeraldas',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: Colors.orange,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              );
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+                child: _buildOperatorBadge(),
               ),
               const SizedBox(height: 20),
             ],
           ),
         ),
       ),
-      bottomNavigationBar: _buildBottomNavigationBar(),
+      bottomNavigationBar: const AppBottomNavigationBar(activeIndex: 1),
+    );
+  }
+
+  Widget _buildOperatorBadge() {
+    return Center(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: Colors.grey.shade50,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: Colors.grey.shade200),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              'Operado por',
+              style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(width: 8),
+            Image.asset(
+              widget.cooperativeLogoPath,
+              height: 30,
+              width: 62,
+              fit: BoxFit.contain,
+            ),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                widget.cooperative,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 10),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
