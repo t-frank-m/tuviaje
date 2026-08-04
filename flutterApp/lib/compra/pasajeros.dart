@@ -3,6 +3,7 @@ import '../widgets/app_bottom_navigation.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../pago/pago.dart'; // O la siguiente pantalla en el flujo de compra
 import '../models/booking_data.dart';
+import 'id_verificacion_page.dart'; // Importación de la pantalla de verificación
 
 class PasajerosPage extends StatefulWidget {
   const PasajerosPage({super.key, this.passengerCount = 1, this.booking});
@@ -281,7 +282,7 @@ class _PasajerosPageState extends State<PasajerosPage> {
                       ),
                       const SizedBox(height: 20),
 
-                      // PASAJERO 1
+                      // Lista de formularios para cada pasajero
                       ..._passengers.asMap().entries.map(
                         (entry) =>
                             _buildPassengerForm(entry.value, entry.key + 1),
@@ -439,12 +440,76 @@ class _PasajerosPageState extends State<PasajerosPage> {
               const SizedBox(width: 12),
               Expanded(
                 flex: 2,
-                child: SizedBox(
+                child: Container(
                   height: 48,
-                  child: OutlinedButton(
-                    onPressed: () {},
-                    child: const Text('Verificar'),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.04),
+                        blurRadius: 6,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
                   ),
+                  child: passenger.isVerified
+                      ? Container(
+                          decoration: BoxDecoration(
+                            color: Colors.green.shade50,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: Colors.green.shade400),
+                          ),
+                          child: const Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.check_circle,
+                                color: Colors.green,
+                                size: 18,
+                              ),
+                              SizedBox(width: 4),
+                              Text(
+                                'Verificado',
+                                style: TextStyle(
+                                  color: Colors.green,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 11,
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
+                      : OutlinedButton(
+                          onPressed: () async {
+                            final result = await Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    const IdVerificacionPage(),
+                              ),
+                            );
+
+                            if (result == true) {
+                              setState(() {
+                                passenger.isVerified = true;
+                              });
+                            }
+                          },
+                          style: OutlinedButton.styleFrom(
+                            side: BorderSide(color: Colors.grey.shade300),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: const Text(
+                            'Verificar',
+                            style: TextStyle(
+                              color: Colors.black87,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
                 ),
               ),
             ],
@@ -504,53 +569,6 @@ class _PasajerosPageState extends State<PasajerosPage> {
       ),
     );
   }
-
-  Widget _buildBottomNavigationBar() {
-    return Container(
-      margin: const EdgeInsets.all(12),
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.grey.shade200,
-        borderRadius: BorderRadius.circular(30),
-      ),
-      child: const Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.home),
-              Text('Home', style: TextStyle(fontSize: 10)),
-            ],
-          ),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.assignment),
-              Text(
-                'Reservas',
-                style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
-              ),
-            ],
-          ),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.help_outline),
-              Text('Ayuda', style: TextStyle(fontSize: 10)),
-            ],
-          ),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.person_outline),
-              Text('Cuenta', style: TextStyle(fontSize: 10)),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _PassengerControllers {
@@ -558,6 +576,7 @@ class _PassengerControllers {
   final lastName = TextEditingController();
   final email = TextEditingController();
   final identification = TextEditingController();
+  bool isVerified = false; // Estado individual de verificación
 
   void dispose() {
     name.dispose();

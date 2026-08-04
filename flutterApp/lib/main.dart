@@ -9,6 +9,7 @@ import 'menu_screen.dart';
 import 'compra/itinerario.dart';
 import 'compra/asientos.dart';
 import 'compra/pasajeros.dart';
+import 'compra/id_verificacion_page.dart';
 
 void main() {
   runApp(const MyApp());
@@ -31,6 +32,8 @@ class MyApp extends StatelessWidget {
         '/itinerario': (context) => const ItinerarioPage(),
         '/asientos': (context) => const AsientosPage(passengerCount: 1),
         '/pasajeros': (context) => const PasajerosPage(),
+
+        '/id_verificacion': (context) => IdVerificacionPage(),
       },
     );
   }
